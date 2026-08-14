@@ -83,3 +83,61 @@ finding the right values if you log in on a different display/session.)
   script always regenerates `current.jpg` in place, which normally works,
   but toggling `gsettings set org.gnome.desktop.background picture-options`
   can force a refresh if it seems stuck.
+
+## Windows version
+
+[`shuffle-wallpapers.ps1`](shuffle-wallpapers.ps1) is a PowerShell port for
+Windows. It does the same job — random portrait + random landscape image,
+crop-to-fill each to its monitor, composite into one canvas, set as the
+desktop wallpaper — but uses only built-in .NET (`System.Drawing`) instead
+of ImageMagick, so there's nothing extra to install.
+
+### Differences from the Linux version
+
+- Image folders default to `%USERPROFILE%\Pictures\wallpapers\vertical` and
+  `...\widescreen`, output to `...\generated\current.jpg`.
+- **`.webp` is not supported** — GDI+'s built-in decoder doesn't handle it.
+  Supported: jpg, jpeg, png, bmp, tiff.
+- Wallpaper is set via the `WallpaperStyle=22` ("Span") registry value plus
+  a `SystemParametersInfo` call, instead of `gsettings`. This is the
+  Windows equivalent of GNOME's `spanned` picture-options mode.
+- **Monitor layout is a placeholder** — the `$PortraitW/H`, `$LandscapeW/H`,
+  `$DesktopW/H`, and offset variables at the top of the script are copied
+  from the Linux setup's monitor geometry and almost certainly don't match
+  a different machine. Find your actual values with:
+  ```powershell
+  Add-Type -AssemblyName System.Windows.Forms
+  [System.Windows.Forms.Screen]::AllScreens | Format-Table DeviceName,Bounds
+  ```
+  `Bounds` gives each monitor's width, height, and X/Y offset on the
+  virtual desktop — use those to update the script's variables.
+
+### Running it
+
+```powershell
+.\shuffle-wallpapers.ps1
+```
+
+You may need to allow script execution first (once, per user):
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+### Scheduling it
+
+[`register-wallpaper-task.ps1`](register-wallpaper-task.ps1) registers a
+Task Scheduler job that runs the shuffler every 15 minutes — the Windows
+equivalent of installing `wallpaper-shuffler.cron`:
+
+```powershell
+.\register-wallpaper-task.ps1
+```
+
+This creates a task named `WallpaperShuffler`, running hidden, logging to
+`shuffle-wallpapers.log` next to the script. No admin rights needed for a
+per-user task. To remove it later:
+
+```powershell
+Unregister-ScheduledTask -TaskName "WallpaperShuffler" -Confirm:$false
+```
