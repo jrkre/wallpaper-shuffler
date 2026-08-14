@@ -1,0 +1,15 @@
+# wallpaper-shuffler cron entry
+#
+# Shuffles the dual-monitor wallpaper every 15 minutes.
+#
+# gsettings needs DISPLAY and DBUS_SESSION_BUS_ADDRESS to reach the running
+# GNOME session, since cron jobs don't inherit them. These match the
+# session on seat0 (Xorg :1, dbus at /run/user/1000/bus) — if you re-login
+# on a different display/session, re-check with:
+#   echo $DISPLAY; echo $DBUS_SESSION_BUS_ADDRESS
+#
+# Install with:
+#   crontab -l | { cat; cat wallpaper-shuffler.cron; } | crontab -
+# or edit directly with `crontab -e` and paste the line below.
+
+*/15 * * * * DISPLAY=:1 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /home/jrkre/development/wallpaper-shuffler/shuffle-wallpapers.sh >> /home/jrkre/development/wallpaper-shuffler/shuffle-wallpapers.log 2>&1

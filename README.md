@@ -59,15 +59,17 @@ shuffle-wallpapers.sh
 
 ### Run on a schedule
 
-To shuffle automatically, add a cron entry or a systemd user timer, e.g.
-every 30 minutes via cron:
+A ready-to-use cron entry lives in [`wallpaper-shuffler.cron`](wallpaper-shuffler.cron)
+— shuffles every 15 minutes, logs to `shuffle-wallpapers.log` in this repo.
+Install it with:
 
-```
-*/30 * * * * DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /home/jrkre/development/wallpaper-shuffler/shuffle-wallpapers.sh
+```bash
+crontab -l | { cat; grep -v '^#' wallpaper-shuffler.cron | grep -v '^$'; } | crontab -
 ```
 
 (`DISPLAY` and `DBUS_SESSION_BUS_ADDRESS` are required for `gsettings` to
-reach your running GNOME session from a cron job.)
+reach your running GNOME session from a cron job — the file has notes on
+finding the right values if you log in on a different display/session.)
 
 ## Troubleshooting
 
